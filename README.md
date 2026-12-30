@@ -141,17 +141,20 @@ SEED_PASSWORD=Autogest@123
 
 > ⚠️ Antes de colocar em produção, substitua `JWT_SECRET` por um valor aleatório longo, altere todas as credenciais do banco e configure `DB_SYNCHRONIZE=false`. O TypeORM não deve recriar o esquema automaticamente em produção.
 
-### 4. Suba o banco PostgreSQL
+### 4. Construa e suba PostgreSQL e a API
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
-Confira se o serviço ficou saudável:
+O comando constrói a imagem de produção da API com o `Dockerfile`, inicia o PostgreSQL, aguarda o healthcheck do banco, executa o seed e inicia o servidor NestJS. Confira os dois serviços:
 
 ```bash
 docker compose ps
+docker compose logs -f api
 ```
+
+Os dois serviços devem ficar ativos e a API pronta em `http://localhost:3000`.
 
 Dados do banco:
 
@@ -163,13 +166,9 @@ Dados do banco:
 
 Os dados são armazenados no volume Docker `autogest_postgres_data`. Eles permanecem após `docker compose down` e são apagados somente por `docker compose down -v`.
 
-### 5. Execute o seed inicial
+### 5. Usuários criados pelo seed
 
-```bash
-npm run seed
-```
-
-O comando cria os seguintes usuários, caso ainda não existam:
+Na primeira inicialização da API, o seed cria os seguintes usuários, caso ainda não existam:
 
 | Perfil | E-mail | Senha |
 | --- | --- | --- |
@@ -180,25 +179,13 @@ O comando cria os seguintes usuários, caso ainda não existam:
 
 A senha pode ser alterada pela variável `SEED_PASSWORD` no `.env`. O seed é idempotente e não substitui usuários já cadastrados.
 
-### 6. Compile o projeto
+Para desenvolver fora do Docker, também é possível iniciar localmente:
 
 ```bash
-npm run build
-```
-
-### 7. Inicie a API
-
-```bash
+npm install
+npm run seed
 npm run start:dev
 ```
-
-A API estará disponível em:
-
-```text
-http://localhost:3000
-```
-
-Deixe esse terminal aberto durante o desenvolvimento do back-end e do front-end.
 
 ## 🔐 Testando a API
 
@@ -331,8 +318,7 @@ Apagar banco e dados para reiniciar o ambiente:
 
 ```bash
 docker compose down -v
-docker compose up -d
-npm run seed
+docker compose up -d --build
 ```
 
 Formatar os arquivos TypeScript:
@@ -353,9 +339,9 @@ npm run build
 - [ ] Docker Desktop aberto e em execução.
 - [ ] Dependências instaladas com `npm install`.
 - [ ] Arquivo `.env` criado a partir de `.env.example`.
-- [ ] PostgreSQL iniciado com `docker compose up -d`.
-- [ ] Usuários criados com `npm run seed`.
-- [ ] API iniciada com `npm run start:dev`.
+- [ ] PostgreSQL e API iniciados com `docker compose up -d --build`.
+- [ ] Seed inicial executado pelo container da API.
+- [ ] Serviços confirmados com `docker compose ps`.
 - [ ] Login administrativo testado em `http://localhost:3000`.
 - [ ] Rota `/usuarios/me` testada com Bearer token.
 - [ ] Rota `/financeiro/teste` testada pelo perfil `ADMIN`.
