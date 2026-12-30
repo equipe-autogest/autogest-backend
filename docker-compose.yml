@@ -1,0 +1,24 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-autogest}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-autogest_dev}
+      POSTGRES_DB: ${DB_DATABASE:-autogest}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - autogest_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${DB_USERNAME:-autogest} -d ${DB_DATABASE:-autogest}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  autogest_postgres_data:
